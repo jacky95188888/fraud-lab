@@ -9,7 +9,7 @@
   try {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs){
-        regs.forEach(function(reg){ reg.unregister().catch(function(){}); });
+        regs.forEach(function(reg){ if (reg.scope === location.origin + "/fraud-lab/") reg.unregister().catch(function(){}); });
       }).catch(function(){});
     }
     if ("caches" in window) {
@@ -172,6 +172,21 @@ textarea:focus,input:focus{outline:3px solid var(--mark);outline-offset:1px}
 .loading b{display:inline-block;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Quiz review: scoped navy/cyan finish state, no global overrides */
+body.master-v3>.wrap .quiz-review-tag{display:inline-block;margin:0 auto 12px;border:1px solid #307aa0;border-radius:999px;padding:4px 12px;color:#a9e7ff;background:#0a2b42;font-size:13px;font-weight:700}
+body.master-v3>.wrap .quiz-result{padding:24px 16px;text-align:center}
+body.master-v3>.wrap .quiz-result .big{color:#69ddff}
+body.master-v3>.wrap .quiz-denominator{font-size:24px;color:#afd1e3}
+body.master-v3>.wrap .quiz-result .title{font-size:22px}
+body.master-v3>.wrap .quiz-result-bar{height:10px;max-width:360px;margin:16px auto 0;border-radius:999px;background:#15394e;overflow:hidden}
+body.master-v3>.wrap .quiz-result-bar i{display:block;height:100%;background:linear-gradient(90deg,#087cdb,#64dfff);border-radius:inherit}
+body.master-v3>.wrap .quiz-result-count{font-size:14px;color:#b9e5f7;margin:8px 0}
+body.master-v3>.wrap .quiz-result-note{font-size:15px;max-width:26em;margin:12px auto 18px;color:#eaf6ff}
+body.master-v3>.wrap .quiz-result-actions{margin:12px 0 0;gap:8px}
+body.master-v3>.wrap .quiz-result-actions .btn{min-width:0;min-height:48px;padding:10px 6px}
+body.master-v3>.wrap .quiz-review-action{min-height:52px}
+body.master-v3>.wrap .quiz-result-caution{margin:16px auto 0;color:#a9c6d8;font-size:13px;max-width:30em;line-height:1.65}
+body.master-v3>.wrap #quiz button:focus-visible{outline:3px solid #a9e7ff;outline-offset:3px}
 </style>
 </head>
 <body class="master-v3">
@@ -252,7 +267,7 @@ textarea:focus,input:focus{outline:3px solid var(--mark);outline-offset:1px}
   <!-- ══ 02 測驗 ══ -->
   <section class="panel" id="p2" role="tabpanel" hidden>
     <h2 style="font-size:23px">你的防詐力幾分？</h2>
-    <p class="hint" style="margin:8px 0 0">十個真實情境，判斷是詐騙還是正常。免費，不用兌換碼。做完會給你一個稱號，歡迎截圖分享。</p>
+    <p class="hint" style="margin:8px 0 0">十個防詐情境，免費免兌換碼。完成後只練錯題，逐步加強辨識力。</p>
     <div id="quiz"></div>
   </section>
 
@@ -656,17 +671,25 @@ const BANK=[
 {s:"社會案件發生後，臉書出現募款貼文，附一組個人帳戶，說要幫助家屬。",from:"臉書",scam:true,why:"公益包裝型詐騙，會緊貼社會熱點。捐款前先到該單位官網或家屬官方聲明確認帳戶。"},
 {s:"你在超商用官方 APP 出示條碼給店員掃描結帳。",from:"超商",scam:false,why:"正常。由店員的機器掃你的碼是正常流程。危險的是「把你的碼拍下來傳給別人」。"}
 ];
-let quiz=[],qi=0,qScore=0;
+let quiz=[],qi=0,qScore=0,missed=[],reviewMode=false;
 function startQuiz(){
   $("#quiz").dataset.started="1";
   quiz=[...BANK].sort(()=>Math.random()-.5).slice(0,10);
-  qi=0;qScore=0;showQ();
+  reviewMode=false;resetQuizRound();
+}
+function resetQuizRound(){
+  qi=0;qScore=0;missed=[];showQ();
+}
+function reviewMissed(){
+  if(!missed.length)return;
+  quiz=missed.slice();reviewMode=true;resetQuizRound();
 }
 function showQ(){
   if(qi>=quiz.length) return showScore();
   const q=quiz[qi];
   $("#quiz").innerHTML=`
   <div class="qcard">
+    ${reviewMode?'<div class="quiz-review-tag">錯題特訓 · 加強練習</div>':''}
     <div class="qmeta"><span>第 ${qi+1} / ${quiz.length} 題</span><span>目前 ${qScore} 分</span></div>
     <p class="qtext">${esc(q.s)}</p>
     <p class="qsrc">來源：${esc(q.from)}</p>
@@ -677,7 +700,7 @@ function showQ(){
 }
 function answer(said){
   const q=quiz[qi], right=said===q.scam;
-  if(right) qScore++;
+  if(right) qScore++; else missed.push(q);
   const card=$("#quiz .qcard");
   card.querySelector(".choices").remove();
   const v=document.createElement("div");
@@ -686,24 +709,28 @@ function answer(said){
    <p style="margin:0 0 14px;font-size:15px">${esc(q.why)}</p>
    <button class="btn sm" id="nextQ">${qi+1>=quiz.length?"看我的成績":"下一題"}</button>`;
   card.insertBefore(v,card.querySelector(".progress"));
+  card.querySelector(".progress i").style.width=((qi+1)/quiz.length*100)+"%";
   $("#nextQ").addEventListener("click",()=>{qi++;showQ()});
 }
 function showScore(){
-  const t = qScore>=10?["詐騙絕緣體","十題全對。你可以去教你爸媽了。"]
-    :qScore>=8?["防詐老手","反應很好，但別大意，新手法每個月都在變。"]
-    :qScore>=6?["及格邊緣","基本盤有了，但漏掉的那幾題正是真的會出事的地方。"]
-    :qScore>=4?["危險邊緣","老實說有點危險。去看一次圖鑑，再測一次。"]
-    :["高危險群","現在起，收到任何要你匯錢或點連結的訊息，先停下來打 165。"];
+  const total=quiz.length, remaining=missed.length;
+  const title=remaining===0 ? "本輪全對" : "再練一次，更有把握";
+  const note=remaining===0 ? "完成這輪練習！真實訊息仍須向官方管道查證。" : "針對剛答錯的情境再練習，不需要從頭答十題。";
   $("#quiz").innerHTML=`
-  <div class="score-sheet">
-    <div class="mono" style="font-size:12px;letter-spacing:.2em;color:var(--ink-soft)">防詐力檢定結果</div>
-    <div class="big">${qScore}<span style="font-size:24px;color:var(--ink-soft)">/10</span></div>
-    <div class="title">${t[0]}</div>
-    <p style="margin:0 auto;max-width:26em;font-size:15px">${t[1]}</p>
-    <div class="row" style="margin-top:18px"><button class="btn sm ghost" id="againQ">再測一次</button><button class="btn sm stamp" id="shareQ">複製分享文</button></div>
+  <div class="score-sheet quiz-result">
+    <div class="quiz-review-tag">${reviewMode?"錯題特訓結果":"防詐力檢定結果"}</div>
+    <div class="big">${qScore}<span class="quiz-denominator">/${total}</span></div>
+    <div class="title">${title}</div>
+    <div class="quiz-result-bar" role="progressbar" aria-label="本輪答對比例" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${qScore}"><i style="width:${qScore/total*100}%"></i></div>
+    <p class="quiz-result-count">答對 ${qScore} 題 · 答錯 ${remaining} 題</p>
+    <p class="quiz-result-note">${note}</p>
+    ${remaining ? `<button class="btn stamp quiz-review-action" id="reviewQ">只重練錯題 · ${remaining} 題 <span aria-hidden="true">↗</span></button>` : ""}
+    <div class="row quiz-result-actions"><button class="btn sm ghost" id="againQ">新一輪十題</button><button class="btn sm ghost" id="shareQ">複製分享文</button></div>
+    <p class="quiz-result-caution">測驗分數只代表本輪練習表現，不是安全保證。遇到不確定的訊息，先查證再行動。</p>
   </div>`;
   $("#againQ").addEventListener("click",startQuiz);
-  $("#shareQ").addEventListener("click",()=>copy(`我的防詐力是 ${qScore}/10，稱號「${t[0]}」。\n${t[1]}\n\n你敢測嗎？👉 ${location.href.split("?")[0]}\n\n#詐騙檢驗所 #三寶爸防詐工具箱`));
+  $("#reviewQ")?.addEventListener("click",reviewMissed);
+  $("#shareQ").addEventListener("click",()=>copy(`我在反詐實驗室完成了${reviewMode?"錯題特訓":"防詐測驗"}，答對 ${qScore}/${total} 題。\n測驗結果不代表安全保證，遇到不確定的訊息先查證。\n你也來練習！ ${location.href.split("?")[0]}\n#反詐實驗室 #三寶爸防詐工具箱`));
 }
 
 /* ═══════════ 03 圖鑑（22 種）═══════════ */
