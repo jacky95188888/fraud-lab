@@ -187,6 +187,11 @@ body.master-v3>.wrap .quiz-result-actions .btn{min-width:0;min-height:48px;paddi
 body.master-v3>.wrap .quiz-review-action{min-height:52px}
 body.master-v3>.wrap .quiz-result-caution{margin:16px auto 0;color:#a9c6d8;font-size:13px;max-width:30em;line-height:1.65}
 body.master-v3>.wrap #quiz button:focus-visible{outline:3px solid #a9e7ff;outline-offset:3px}
+body.master-v3>.wrap .quiz-action-prompt{color:#a9e7ff;font-weight:700;font-size:14px;margin:14px 0 8px}
+body.master-v3>.wrap .quiz-action-choices{display:grid;grid-template-columns:1fr;gap:10px}
+body.master-v3>.wrap .quiz-action-choices .btn{min-height:52px;text-align:left;padding:12px 14px;justify-content:flex-start;line-height:1.6}
+body.master-v3>.wrap .quiz-action-source{font-size:13px;margin:-4px 0 14px}
+body.master-v3>.wrap .quiz-action-source a{color:#a9e7ff;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body class="master-v3">
@@ -654,7 +659,7 @@ const BANK=[
 {s:"臉書廣告：知名品牌鞋子 990 元，只能貨到付款，沒有客服電話，留言區關閉。",from:"臉書廣告",scam:true,why:"一頁式廣告三特徵：價格離譜、只能貨到付款、不能留言。網路購物詐騙是件數最多的類型。"},
 {s:"「檢察官」開視訊，穿著制服、亮出蓋章公文，說你的帳戶涉及洗錢，要交付帳戶監管。",from:"視訊",scam:true,why:"檢警不會用視訊辦案或製作筆錄，台灣也沒有「監管帳戶」制度。制服和公文都能造假。"},
 {s:"投資群組每天貼獲利對帳單，老師要你下載一個「不在 App Store 上架」的看盤 APP。",from:"LINE 群組",scam:true,why:"假投資核心手法。APP 上的數字是寫死的假畫面，提領時會被要求先繳保證金或稅金。"},
-{s:"銀行來電：「偵測到可疑刷卡，請問您的卡號後四碼是 1234 對嗎？」你回答對，對方就結束通話。",from:"電話",scam:false,why:"正常。真銀行只會請你「確認」他們已知的資訊，不會要你報出完整卡號、有效期或驗證碼。"},
+{s:"自稱銀行客服的人來電，說偵測到可疑刷卡，並知道你的信用卡後四碼。你第一步該怎麼做？",from:"電話・行動題",actions:["掛斷，自行撥打卡背客服查證","對方知道後四碼，直接相信來電"],correct:true,why:"光知道後四碼不能證明來電者身分，也不能據此認定一定是詐騙。先掛斷，自行撥打信用卡背面的官方客服查證；不要提供完整卡號、驗證碼或密碼。有疑慮也可撥打 165。",source:"https://md-fraud.police.gov.taipei/News_Content.aspx?n=BD99F0864A7983ED&s=C8698B177B2D8664"},
 {s:"打工訊息：「日領五千，工作輕鬆，只要先提供提款卡和密碼給公司作帳。」",from:"求職網",scam:true,why:"這是在收人頭帳戶。交出去之後你的帳戶會變成詐騙金流，你會從被害人變成被告。"},
 {s:"兒子傳來語音訊息，聲音、口氣一模一樣，說在外地出事急需十萬元，叫你先別跟媽媽說。",from:"LINE 語音",scam:true,why:"AI 語音複製只要幾秒錄音。「別跟別人說」是詐騙的共同特徵——他們最怕你查證。"},
 {s:"「您的健保卡遭冒用申請補發，將為您轉接健保局。」接著電話真的被轉接了。",from:"電話",scam:true,why:"轉接是他們自己演的。健保署不會打電話通知冒用，更不會轉接你去警局或地檢署。"},
@@ -693,20 +698,22 @@ function showQ(){
     <div class="qmeta"><span>第 ${qi+1} / ${quiz.length} 題</span><span>目前 ${qScore} 分</span></div>
     <p class="qtext">${esc(q.s)}</p>
     <p class="qsrc">來源：${esc(q.from)}</p>
-    <div class="choices"><button class="btn stamp" data-a="1">這是詐騙</button><button class="btn ghost" data-a="0">這是正常</button></div>
+    ${q.actions?`<div class="quiz-action-prompt">選出較安全的下一步</div><div class="choices quiz-action-choices"><button class="btn ghost" data-a="1">${esc(q.actions[0])}</button><button class="btn ghost" data-a="0">${esc(q.actions[1])}</button></div>`:'<div class="choices"><button class="btn stamp" data-a="1">這是詐騙</button><button class="btn ghost" data-a="0">這是正常</button></div>'}
     <div class="progress"><i style="width:${qi/quiz.length*100}%"></i></div>
   </div>`;
   $("#quiz").querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(b.dataset.a==="1")));
 }
 function answer(said){
-  const q=quiz[qi], right=said===q.scam;
+  const q=quiz[qi], right=said===(q.actions?q.correct:q.scam);
   if(right) qScore++; else missed.push(q);
   const card=$("#quiz .qcard");
   card.querySelector(".choices").remove();
+  card.querySelector(".quiz-action-prompt")?.remove();
   const v=document.createElement("div");
   v.className="verdict";
-  v.innerHTML=`<div class="vhead ${right?"ok":"no"}">${right?"✓ 答對了":"✕ 答錯了"}　<span style="font-size:15px;font-family:'Noto Sans TC'">正解：${q.scam?"詐騙":"正常"}</span></div>
+  v.innerHTML=`<div class="vhead ${right?"ok":"no"}">${right?"✓ 答對了":"✕ 答錯了"}　<span style="font-size:15px;font-family:'Noto Sans TC'">${q.actions?"較安全做法：獨立查證":"正解："+(q.scam?"詐騙":"正常")}</span></div>
    <p style="margin:0 0 14px;font-size:15px">${esc(q.why)}</p>
+   ${q.source?`<p class="quiz-action-source"><a href="${esc(q.source)}" target="_blank" rel="noopener noreferrer">資料依據：臺北市政府警察局 165 提醒</a></p>`:""}
    <button class="btn sm" id="nextQ">${qi+1>=quiz.length?"看我的成績":"下一題"}</button>`;
   card.insertBefore(v,card.querySelector(".progress"));
   card.querySelector(".progress i").style.width=((qi+1)/quiz.length*100)+"%";
