@@ -46,15 +46,14 @@ function scan(raw){
   if(PRESSURE_RE.test(text))add(12,'訊息帶有催促或限時壓力，可能是在降低你查證的時間。');
   if(/(匯款|轉帳).{0,15}(驗證碼|OTP)|驗證碼.{0,15}(匯款|轉帳)/i.test(text))add(35,'同時要求金流操作與驗證碼，風險極高。');
   score=Math.min(100,Math.round(score));
-  let type='無明顯風險';
+  let type='未比對到特徵';
   if(score>=70)type=hosts.length?'高度可疑・疑似假網站／詐騙連結':'高度可疑';
   else if(score>=35)type='可疑・建議先查證';
   else if(score>0)type='有可疑跡象';
   return {score,type,flags:flags.slice(0,8),hosts};
 }
 function render(r){
-  let cls='lv-safe',word='陰性',sub='NEGATIVE';
-  if(r.score>=70){cls='';word='高風險';sub='HIGH RISK'} else if(r.score>=35){cls='lv-warn';word='可疑';sub='SUSPECT'} else if(r.score>0){cls='lv-warn';word='留意';sub='CAUTION'}
+  const status=riskDisplay(r.score,'local');
   const actions=r.score>=35?[
     '先不要點訊息裡的連結，也不要付款、輸入卡號或驗證碼。',
     '自己從搜尋引擎或官方 APP 找到該品牌／物流的官方網站，再核對網域與訂單。',
@@ -65,8 +64,8 @@ function render(r){
     '不確定時自行找官方管道確認，或撥 165。'
   ];
   const out=$('#qOut'); if(!out)return;
-  out.innerHTML=`<div class="report"><div class="report-head"><b>快篩結果</b><span class="mono" style="font-size:12px">${esc(r.type)}</span></div><div class="report-body"><div class="seal ${cls}"><span class="sv">${word}</span><span class="ss">${sub}</span></div><div class="meter"><div class="mnum">${r.score}<span> / 100 詐騙風險</span></div><div class="bar"><i style="width:${r.score}%"></i></div></div>${r.flags.length?`<div class="sect"><h4>情境與網址風險</h4><ul class="flags">${r.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:`<div class="sect"><h4>比對結果</h4><p class="quote">目前沒有抓到明顯高風險組合；快篩不是官方黑名單查詢，也不能保證網站安全。</p></div>`}<div class="sect"><h4>建議做的事</h4><ol class="steps">${actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div><div class="upsell"><b>新版快篩：</b>除了話術，也會一起看「贈品＋小額費用＋外部網址」、品牌與網域不一致、短網址、敏感資料要求等組合。網址判斷是風險提示，不等於官方認定。</div><div class="row"><button class="btn sm ghost" id="qCopyV2">複製結果</button><a class="btn sm stamp" href="tel:165" style="text-decoration:none">撥 165</a></div></div></div>`;
-  $('#qCopyV2')?.addEventListener('click',()=>navigator.clipboard?.writeText(`【反詐實驗室快篩】${word}｜風險 ${r.score}/100\n${r.type}\n${r.flags.join('\n')}`));
+  out.innerHTML=`<div class="report"><div class="report-head"><b>快篩結果</b><span class="mono" style="font-size:12px">${esc(r.type)}</span></div><div class="report-body">${riskStatusMarkup(status)}${r.flags.length?`<div class="sect"><h4>情境與網址風險</h4><ul class="flags">${r.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:`<div class="sect"><h4>比對結果</h4><p class="quote">目前沒有抓到明顯高風險組合；快篩不是官方黑名單查詢，也不能保證網站安全。</p></div>`}<div class="sect"><h4>建議做的事</h4><ol class="steps">${actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div><div class="upsell"><b>新版快篩：</b>除了話術，也會一起看「贈品＋小額費用＋外部網址」、品牌與網域不一致、短網址、敏感資料要求等組合。網址判斷是風險提示，不等於官方認定。</div><div class="row"><button class="btn sm ghost" id="qCopyV2">複製結果</button><a class="btn sm stamp" href="tel:165" style="text-decoration:none">撥 165</a></div></div></div>`;
+  $('#qCopyV2')?.addEventListener('click',()=>copy(`【反詐實驗室快篩】${riskCopyLine(status)}\n${r.type}\n${r.flags.join('\n')}`));
   out.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function install(){const btn=$('#qBtn');if(!btn||btn.dataset.v2)return;btn.dataset.v2='1';btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const ta=$('#qText');const text=ta?.value.trim()||'';if(!text){ta?.focus();return}render(scan(text));},true)}
