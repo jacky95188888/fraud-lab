@@ -192,6 +192,18 @@ body.master-v3>.wrap .quiz-action-choices{display:grid;grid-template-columns:1fr
 body.master-v3>.wrap .quiz-action-choices .btn{min-height:52px;text-align:left;padding:12px 14px;justify-content:flex-start;line-height:1.6}
 body.master-v3>.wrap .quiz-action-source{font-size:13px;margin:-4px 0 14px}
 body.master-v3>.wrap .quiz-action-source a{color:#a9e7ff;text-decoration:underline;text-underline-offset:3px}
+/* Shared risk result card: avoid a green safety stamp and never imply probability. */
+body.master-v3>.wrap .risk-status{border:1px solid #327b9f;background:#0b263b;border-radius:12px;padding:16px;margin:0 0 18px;overflow-wrap:anywhere}
+body.master-v3>.wrap .risk-status-title{display:block;font-size:20px;line-height:1.5;color:#b8eaff}
+body.master-v3>.wrap .risk-status p{font-size:14px;line-height:1.65;margin:8px 0;color:#d4e9f4}
+body.master-v3>.wrap .risk-status .meter{max-width:none;margin:16px 0 0}
+body.master-v3>.wrap .risk-status .mnum{font-size:36px;color:#eaf6ff}
+body.master-v3>.wrap .risk-status .mnum span{font-size:13px}
+body.master-v3>.wrap .risk-unknown{border-color:#a5b6c4;background:#152837}
+body.master-v3>.wrap .risk-high{border-color:#ef6e82;background:#321c2c}
+body.master-v3>.wrap .risk-high .risk-status-title{color:#ffb7c0}
+body.master-v3>.wrap .risk-warn{border-color:#d8aa5a;background:#332b24}
+body.master-v3>.wrap .risk-warn .risk-status-title{color:#ffe0a0}
 </style>
 </head>
 <body class="master-v3">
@@ -479,14 +491,31 @@ function localScan(raw){
   if(ACCOUNT.test(text) && /匯|轉帳|帳[戶號]/.test(text)){ score+=18; flags.push("訊息裡直接附上一組長串數字帳號，要你匯款。"); }
 
   score = Math.min(100, Math.round(score));
-  let type = "無明顯風險";
+  let type = "未比對到特徵";
   let top = 0;
   for(const k in typeScore){ if(typeScore[k]>top && k!=="通用警訊"){ top=typeScore[k]; type=k; } }
-  if(type==="無明顯風險" && typeScore["通用警訊"]) type = "有可疑跡象";
+  if(type==="未比對到特徵" && typeScore["通用警訊"]) type = "有可疑跡象";
 
   return { score, type, flags: flags.slice(0,8) };
 }
 
+// Risk scores are heuristic / AI model outputs, not calibrated probabilities.
+function checkedRiskScore(raw){
+  if(typeof raw!=="number" && !(typeof raw==="string" && /^\d+(?:\.\d+)?$/.test(raw.trim()))) return null;
+  const score=Number(raw);
+  return Number.isFinite(score)&&score>=0&&score<=100?score:null;
+}
+function riskDisplay(raw,kind="ai"){
+  const score=checkedRiskScore(raw);
+  const word=score===null?"無法判定":score>=70?"高風險":score>=35?"可疑，請先查證":kind==="local"&&score>0?"有警訊，仍需查證":"未偵測到明顯警訊，不代表安全";
+  const tone=score===null?"unknown":score>=70?"high":score>=35?"warn":"neutral";
+  const notice=score===null?"未取得有效的風險分數，請勿依此結果行動。先透過官方管道查證或撥 165。":"此為風險提示分數，不是詐騙機率或安全保證。先自行透過官方管道查證；有疑慮請撥 165。";
+  return {score,word,tone,notice};
+}
+function riskStatusMarkup(r){
+  return `<div class="risk-status risk-${r.tone}"><strong class="risk-status-title">${r.word}</strong><p>${r.notice}</p>${r.score===null?"":`<div class="meter"><div class="mnum">${r.score}<span> / 100 風險提示分數</span></div><div class="bar" role="meter" aria-label="風險提示分數" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.score}"><i style="width:${r.score}%"></i></div></div>`}</div>`;
+}
+function riskCopyLine(r){return r.word+(r.score===null?"":"（風險提示分數 "+r.score+"/100）")+"\n"+r.notice;}
 const GENERIC_ACTIONS = [
   "先停下來，不要照對方說的做任何操作。",
   "用你自己查到的官方電話回撥確認，不要用訊息裡給的號碼。",
@@ -498,9 +527,7 @@ $("#qBtn").addEventListener("click", ()=>{
   if(!text){ toast("先貼上要檢查的訊息"); $("#qText").focus(); return; }
   const r = localScan(text);
   const dexHit = DEX.find(d=>d.n===r.type);
-  let cls="lv-safe", word="陰性", sub="NEGATIVE";
-  if(r.score>=70){cls="";word="陽性";sub="POSITIVE";}
-  else if(r.score>=35){cls="lv-warn";word="可疑";sub="SUSPECT";}
+  const status=riskDisplay(r.score,"local");
 
   const actions = dexHit ? [dexHit.act, ...GENERIC_ACTIONS.slice(1)] : GENERIC_ACTIONS;
 
@@ -508,11 +535,7 @@ $("#qBtn").addEventListener("click", ()=>{
   <div class="report">
     <div class="report-head"><b>快篩結果</b><span class="mono" style="font-size:12px">${esc(r.type)}</span></div>
     <div class="report-body">
-      <div class="seal ${cls}"><span class="sv">${word}</span><span class="ss">${sub}</span></div>
-      <div class="meter">
-        <div class="mnum">${r.score}<span> / 100 詐騙風險</span></div>
-        <div class="bar"><i style="width:${r.score}%"></i></div>
-      </div>
+      ${riskStatusMarkup(status)}
       ${r.flags.length
         ? `<div class="sect"><h4>比對到的詐騙特徵</h4><ul class="flags">${r.flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>`
         : `<div class="sect"><h4>比對結果</h4><p class="quote">沒有比對到常見的詐騙話術特徵。但快篩只看關鍵字 — 手法會換皮，話術會改寫。只要對方要你匯款、給驗證碼、下載 APP 或保密，還是先打 165。</p></div>`}
@@ -530,7 +553,7 @@ $("#qBtn").addEventListener("click", ()=>{
 
   if(dexHit) $("#toDex").addEventListener("click",()=>openDex(dexHit.n));
   $("#qCopy").addEventListener("click",()=>copy(
-    `【詐騙檢驗所 快篩】判定：${word}（風險 ${r.score}/100）\n研判類型：${r.type}\n`+
+    `【詐騙檢驗所 快篩】${riskCopyLine(status)}\n研判類型：${r.type}\n`+
     (r.flags.length? "\n比對到的特徵：\n"+r.flags.map(f=>"・"+f).join("\n") : "\n未比對到常見詐騙話術，但仍請提高警覺。")+
     `\n\n自己也篩一次 👉 ${location.href.split("?")[0]}\n三寶爸防詐工具箱 https://lin.ee/YewRM1L`
   ));
@@ -623,27 +646,28 @@ $("#runBtn").addEventListener("click",async()=>{
   }finally{btn.disabled=false;btn.textContent="送出化驗（扣 1 次）"}
 });
 function renderAI(d){
-  const score=Math.max(0,Math.min(100,Number(d.score)||0));
-  let cls="lv-safe",word="陰性",sub="NEGATIVE";
-  if(score>=70){cls="";word="陽性";sub="POSITIVE"}
-  else if(score>=35){cls="lv-warn";word="可疑";sub="SUSPECT"}
-  const flags=Array.isArray(d.redFlags)?d.redFlags:[], acts=Array.isArray(d.actions)?d.actions:[];
+  d=(d&&typeof d==="object")?d:{};
+  const status=riskDisplay(d.score);
+  // Invalid score means no verdict; do not surface contradictory partial findings.
+  const valid=status.score!==null;
+  const flags=valid&&Array.isArray(d.redFlags)?d.redFlags:[], acts=valid&&Array.isArray(d.actions)?d.actions:[];
+  const type=valid?(d.type||"未分類"):"資料不足";
   $("#out").innerHTML=`
   <div class="report">
-    <div class="report-head"><b>AI 檢驗報告</b><span class="mono" style="font-size:12px">${esc(d.type||"未分類")}</span></div>
+    <div class="report-head"><b>AI 檢驗報告</b><span class="mono" style="font-size:12px">${esc(type)}</span></div>
     <div class="report-body">
-      <div class="seal ${cls}"><span class="sv">${word}</span><span class="ss">${sub}</span></div>
-      <div class="meter"><div class="mnum">${score}<span> / 100 詐騙風險</span></div><div class="bar"><i style="width:${score}%"></i></div></div>
-      ${d.readout?`<div class="sect"><h4>從截圖讀到的內容</h4><p class="readout">${esc(d.readout)}</p></div>`:""}
-      ${d.summary?`<div class="sect"><h4>判定說明</h4><p class="quote">${esc(d.summary)}</p></div>`:""}
+      ${riskStatusMarkup(status)}
+      ${valid&&d.readout?`<div class="sect"><h4>從截圖讀到的內容</h4><p class="readout">${esc(d.readout)}</p></div>`:""}
+      ${valid&&d.summary?`<div class="sect"><h4>AI 補充說明（未經獨立查證）</h4><p class="quote">${esc(d.summary)}</p></div>`:""}
       ${flags.length?`<div class="sect"><h4>可疑之處</h4><ul class="flags">${flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>`:""}
-      ${d.goal?`<div class="sect"><h4>對方想要什麼</h4><p style="margin:0;font-size:15px">${esc(d.goal)}</p></div>`:""}
+      ${valid&&d.goal?`<div class="sect"><h4>對方想要什麼</h4><p style="margin:0;font-size:15px">${esc(d.goal)}</p></div>`:""}
       ${acts.length?`<div class="sect"><h4>現在該做的事</h4><ol class="steps">${acts.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`:""}
+      <div class="sect"><h4>不確定時先查證</h4><ol class="steps">${GENERIC_ACTIONS.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>
       <div class="row"><button class="btn sm ghost" id="cpBtn">複製結果</button><a class="btn sm stamp" href="tel:165" style="text-decoration:none">撥 165</a></div>
     </div>
   </div>`;
   $("#cpBtn").addEventListener("click",()=>copy(
-    `【詐騙檢驗所 AI 化驗】判定：${word}（風險 ${score}/100）\n類型：${d.type||"未分類"}\n${d.summary||""}\n`+
+    `【詐騙檢驗所 AI 化驗】${riskCopyLine(status)}\n類型：${type}\n${valid?(d.summary||""):""}\n`+
     (flags.length?"\n可疑之處：\n"+flags.map(f=>"・"+f).join("\n"):"")+
     `\n\n自己也測一下 👉 ${location.href.split("?")[0]}\n三寶爸防詐工具箱 https://lin.ee/YewRM1L`));
   $("#out").scrollIntoView({behavior:"smooth",block:"start"});
@@ -838,7 +862,7 @@ ml.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"applicati
 document.head.appendChild(ml);
 
 </script>
-<script src="./quickscan-v2.js?v=19" defer></script>
+<script src="./quickscan-v2.js?v=19&amp;rev=20261231risk" defer></script>
 <script src="./master-v3.js?v=20&amp;rev=20261229line" defer></script>
 <script defer src="https://jacky95188888.github.io/-/tool-analytics-client.js?v=20261016" data-tool="fraud-lab"></script>
 </body>
