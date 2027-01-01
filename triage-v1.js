@@ -33,15 +33,15 @@
       <div id="ft-selected" class="ft-panel"><div class="ft-panel-head"><div><p class="ft-kicker">02　下一步</p><h3 tabindex="-1">先停下，選擇上面的情境</h3><p>已付款或交出金融資料？不用等快篩，立即聯絡你的銀行官方客服。</p></div></div><div class="ft-actions"><a class="ft-btn ft-btn-primary" href="tel:165">撥打 165 諮詢</a><a class="ft-btn" href="https://165.npa.gov.tw/" target="_blank" rel="noopener noreferrer">165 全民防騙網・線上查證</a></div></div>
       <details class="ft-sources"><summary>資料依據與使用說明</summary><a href="https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&amp;module=news&amp;serno=cbbfb800-9afd-4151-9a7c-3e253c35522c" target="_blank" rel="noopener noreferrer">刑事警察局：提供個人、金融資料後的處置</a><a href="https://www.tpc.moj.gov.tw/292885/976681/661783/1469002/post" target="_blank" rel="noopener noreferrer">臺灣臺北地方檢察署：金融資料、轉出款項與保存證據</a><a href="https://md-fraud.police.gov.taipei/News_Content.aspx?n=BD99F0864A7983ED&amp;s=B95F06C4595DA010&amp;sms=25A240A82B494F61" target="_blank" rel="noopener noreferrer">臺北市政府警察局：165 線上查證管道</a><p>這些是一般處置指引，不是官方認定或個案診斷。勾選只存在目前頁面，不蒐集或儲存個人資料。</p></details>`;
     hero.after(triage);
-    const heroLink=document.createElement("a");heroLink.className="ft-hero-link";heroLink.href="#mv3-triage";heroLink.setAttribute("data-triage-open","");
-    heroLink.innerHTML='遇到疑似詐騙？先看求助步驟 <small>免費・免填資料</small>';
-    hero.querySelector(".mv3-copy > p")?.after(heroLink);
+    const heroActions=document.createElement("div");heroActions.className="ft-hero-actions";
+    heroActions.innerHTML='<a class="ft-hero-link" href="#mv3-triage" data-triage-open><span>情境求助<small>依目前情況</small></span><span aria-hidden="true">›</span></a><a class="ft-hero-link ft-hero-quick" href="#mv3-quickcheck"><span>快速檢驗<small>貼訊息快篩</small></span><span aria-hidden="true">›</span></a>';
+    hero.querySelector(".mv3-copy > p")?.after(heroActions);
+    const quick=shell.querySelector(".mv3-quick");
+    if(quick){quick.id="mv3-quickcheck";quick.tabIndex=-1;heroActions.querySelector(".ft-hero-quick").addEventListener("click",event=>{event.preventDefault();quick.focus({preventScroll:true});quick.scrollIntoView({behavior:"auto",block:"start"});});}
     const panel=triage.querySelector("#ft-selected");
     const done={before:new Set(),paid:new Set(),data:new Set()};
-    let selected=null;
     const select=key=>{
       if(!routes[key])return;
-      selected=key;
       const r=routes[key];
       triage.querySelectorAll("[data-ft-state]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ftState===key)));
       panel.innerHTML=`<div class="ft-panel-head"><div><p class="ft-kicker">02　你的下一步</p><h3 tabindex="-1">${r.label}</h3><p>${r.intro}</p></div><span class="ft-priority">${r.priority}</span></div>
