@@ -1,0 +1,48 @@
+/* 情境求助工作台：資訊優先、低壓力、手機可讀的獨立視覺系統。 */
+.mv3-triage{--ft-bg:#071c2d;--ft-ink:#eaf7ff;--ft-muted:#b5d0de;--ft-line:#326582;--ft-accent:#71dcf2;scroll-margin-top:16px;color:var(--ft-ink);border:1px solid var(--ft-line);border-radius:22px;background:radial-gradient(ellipse at 95% 0,#154a6240,transparent 48%),linear-gradient(155deg,#0a263a,#061827);padding:clamp(18px,3.2vw,38px);margin:26px 0 24px;box-shadow:0 20px 54px #0005}
+.mv3-triage *{box-sizing:border-box}
+.mv3-triage .ft-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px}
+.mv3-triage .ft-mark{flex:none;border:1px solid #4a94aa;background:#0c344c;border-radius:18px;width:62px;height:62px;display:grid;place-items:center;color:var(--ft-accent)}
+.mv3-triage .ft-mark svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.mv3-triage .ft-kicker{color:var(--ft-accent);letter-spacing:.16em;font-size:11px;font-weight:700;margin:0 0 4px}
+.mv3-triage h2{color:var(--ft-ink);font-size:clamp(24px,3.2vw,34px);line-height:1.28;margin:0 0 8px;letter-spacing:0;font-weight:800}
+.mv3-triage .ft-head p:last-child{margin:0;color:var(--ft-muted);font-size:15px;line-height:1.7}
+.mv3-triage .ft-state-label{font-size:15px;font-weight:700;color:var(--ft-ink);margin:0 0 12px}
+.mv3-triage .ft-state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mv3-triage .ft-state{font:inherit;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:104px;padding:15px 12px;border-radius:14px;border:1px solid var(--ft-line);background:#0b2438;color:var(--ft-ink);cursor:pointer;transition:background .18s,border-color .18s}
+.mv3-triage .ft-state svg{width:35px;height:35px;stroke:var(--ft-accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mv3-triage .ft-state b{font-size:17px;display:block;line-height:1.4}
+.mv3-triage .ft-state small{font-size:12px;color:var(--ft-muted);display:block;line-height:1.6;margin-top:4px}
+.mv3-triage .ft-state[aria-pressed="true"]{border-color:#80deef;background:#124258;box-shadow:inset 0 0 0 1px #80deef}
+.mv3-triage .ft-state:hover{border-color:#72b8d0}
+.mv3-triage .ft-multi{font-size:13px;color:var(--ft-muted);line-height:1.6;margin:12px 0 18px}
+.mv3-triage .ft-panel{border:1px solid var(--ft-line);border-radius:16px;background:#061522;padding:clamp(15px,2.6vw,26px)}
+.mv3-triage .ft-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:15px}
+.mv3-triage .ft-panel h3{margin:3px 0 6px;font-size:22px;color:var(--ft-ink);line-height:1.4}
+.mv3-triage .ft-panel p{font-size:14px;color:var(--ft-muted);line-height:1.65;margin:0}
+.mv3-triage .ft-priority{font-size:13px;font-weight:700;color:#ffe0a3;border:1px solid #8a7547;background:#4b3a1f66;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.mv3-triage .ft-progress{display:flex;align-items:center;gap:12px;margin:12px 0}
+.mv3-triage .ft-progress-track{height:8px;border-radius:99px;background:#294151;flex:1;overflow:hidden}
+.mv3-triage .ft-progress-track i{display:block;height:100%;background:#77d9e7;border-radius:99px}
+.mv3-triage .ft-progress span{font-size:13px;color:var(--ft-muted);white-space:nowrap}
+.mv3-triage .ft-steps{display:grid;gap:9px;margin:0 0 16px;padding:0;list-style:none}
+.mv3-triage .ft-step label{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:13px;padding:14px 12px;min-height:54px;border:1px solid #2c556b;border-radius:11px;background:#0b2334;cursor:pointer}
+.mv3-triage .ft-step input{width:22px;height:22px;margin:2px 0 0;accent-color:#76dcec;cursor:pointer}
+.mv3-triage .ft-step b{display:block;font-weight:700;font-size:16px;color:var(--ft-ink);line-height:1.5}
+.mv3-triage .ft-step p{margin:4px 0 0;font-size:13px}
+.mv3-triage .ft-step:has(input:checked) label{border-color:#6e9aa8;background:#102f3d}
+.mv3-triage .ft-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.mv3-triage .ft-btn{font:inherit;font-weight:700;text-align:center;display:grid;place-items:center;min-height:52px;padding:12px 10px;border:1px solid #4f91ac;color:var(--ft-ink);text-decoration:none;border-radius:10px;background:#0d2c42;cursor:pointer;line-height:1.35}
+.mv3-triage .ft-btn-primary{background:#70dbed;color:#072434;border-color:#70dbed}
+.mv3-triage .ft-btn:hover{border-color:var(--ft-accent);filter:brightness(1.1)}
+.mv3-triage .ft-note{margin:14px 0 0!important;color:var(--ft-muted);font-size:12px!important}
+.mv3-triage .ft-sources{margin:12px 0 0;color:var(--ft-muted);font-size:12px}
+.mv3-triage .ft-sources summary{cursor:pointer;padding:8px 0}
+.mv3-triage .ft-sources a{display:block;color:#b9ecfb;text-decoration:underline;line-height:1.7;margin:6px 0}
+.mv3-triage :focus-visible,.ft-hero-link:focus-visible{outline:3px solid #fff4b9;outline-offset:3px}
+.mv3-triage .ft-reset{font:inherit;font-size:13px;color:#bbd7e3;background:transparent;border:0;text-decoration:underline;cursor:pointer;min-height:44px;padding:6px 4px}
+.ft-hero-link{display:inline-flex;align-items:center;gap:12px;margin-top:18px;min-height:48px;padding:12px 17px;border:1px solid #5bc4df;border-radius:11px;background:#0b324b;color:#d9f6ff;text-decoration:none;font-weight:700;font-size:15px;line-height:1.4}
+.ft-hero-link small{font-size:11px;color:#9fd3e4;font-weight:500}
+body.master-v3>.wrap .ft-result-link{width:100%;min-height:48px;text-decoration:none;margin-top:14px;line-height:1.4}
+@media(max-width:730px){.mv3-triage{border-radius:17px;margin:18px 0;padding:17px 14px}.mv3-triage .ft-head{gap:11px;margin-bottom:17px}.mv3-triage .ft-mark{width:46px;height:46px;border-radius:12px}.mv3-triage .ft-mark svg{width:29px;height:29px}.mv3-triage .ft-head p:last-child{font-size:13px}.mv3-triage .ft-state-grid{grid-template-columns:1fr;gap:8px}.mv3-triage .ft-state{min-height:76px;padding:10px 12px;grid-template-columns:36px minmax(0,1fr)}.mv3-triage .ft-state b{font-size:16px}.mv3-triage .ft-state small{font-size:12px}.mv3-triage .ft-panel-head{gap:9px;flex-wrap:wrap}.mv3-triage .ft-panel h3{font-size:20px}.mv3-triage .ft-actions{grid-template-columns:1fr}.ft-hero-link{margin-top:14px;width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.mv3-triage *, .ft-hero-link{transition:none!important;scroll-behavior:auto!important}}
