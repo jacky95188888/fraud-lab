@@ -46,3 +46,12 @@
 body.master-v3>.wrap .ft-result-link{width:100%;min-height:48px;text-decoration:none;margin-top:14px;line-height:1.4}
 @media(max-width:730px){.mv3-triage{border-radius:17px;margin:18px 0;padding:17px 14px}.mv3-triage .ft-head{gap:11px;margin-bottom:17px}.mv3-triage .ft-mark{width:46px;height:46px;border-radius:12px}.mv3-triage .ft-mark svg{width:29px;height:29px}.mv3-triage .ft-head p:last-child{font-size:13px}.mv3-triage .ft-state-grid{grid-template-columns:1fr;gap:8px}.mv3-triage .ft-state{min-height:76px;padding:10px 12px;grid-template-columns:36px minmax(0,1fr)}.mv3-triage .ft-state b{font-size:16px}.mv3-triage .ft-state small{font-size:12px}.mv3-triage .ft-panel-head{gap:9px;flex-wrap:wrap}.mv3-triage .ft-panel h3{font-size:20px}.mv3-triage .ft-actions{grid-template-columns:1fr}.ft-hero-link{margin-top:14px;width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.mv3-triage *, .ft-hero-link{transition:none!important;scroll-behavior:auto!important}}
+
+/* Two first-screen shortcuts preserve both urgent guidance and familiar fast scan. */
+.ft-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;max-width:460px}
+.ft-hero-actions .ft-hero-link{margin:0;width:100%;min-height:62px;justify-content:space-between;padding:9px 13px;gap:8px;line-height:1.3;font-size:16px}
+.ft-hero-actions .ft-hero-link small{display:block;margin-top:4px;font-size:12px}
+.ft-hero-actions .ft-hero-quick{border-color:#34647d;background:#091e32}
+#mv3-quickcheck{scroll-margin-top:16px}
+#mv3-quickcheck:focus-visible{outline:3px solid #fff4b9;outline-offset:3px}
+@media(max-width:730px){.ft-hero-actions{margin-top:14px;gap:9px}.ft-hero-actions .ft-hero-link{padding:10px 12px;min-height:60px;font-size:15px}}
