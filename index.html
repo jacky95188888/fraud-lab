@@ -204,6 +204,8 @@ body.master-v3>.wrap .risk-high{border-color:#ef6e82;background:#321c2c}
 body.master-v3>.wrap .risk-high .risk-status-title{color:#ffb7c0}
 body.master-v3>.wrap .risk-warn{border-color:#d8aa5a;background:#332b24}
 body.master-v3>.wrap .risk-warn .risk-status-title{color:#ffe0a0}
+body.master-v3>.wrap .ai-failure-actions{display:grid;gap:10px;margin-top:18px}
+body.master-v3>.wrap .ai-failure-actions .btn{min-height:48px;line-height:1.5;white-space:normal}
 </style>
 </head>
 <body class="master-v3">
@@ -352,8 +354,11 @@ function copy(text){const done=()=>toast("已複製，可以貼去分享了");if
 function fb(text,done){const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch{toast("複製失敗，請長按文字手動複製")}document.body.removeChild(ta)}
 async function post(path, body){
   const res = await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  let d={}; try{d=await res.json()}catch{}
-  if(!res.ok) throw new Error(d.error || `伺服器忙線中（${res.status}），請稍後再試。`);
+  let d={}; try{d=await res.json()}catch{
+    if(path==="/check") throw new Error("化驗回應格式不完整");
+  }
+  if(!res.ok) throw new Error(d?.error || `伺服器忙線中（${res.status}），請稍後再試。`);
+  if(path==="/check" && (!d || typeof d!=="object" || Array.isArray(d))) throw new Error("化驗回應格式不完整");
   return d;
 }
 const metricStore={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -638,13 +643,33 @@ $("#runBtn").addEventListener("click",async()=>{
   $("#out").innerHTML='<div class="loading">'+(fileB64?"READING IMAGE":"SCANNING TEXT")+'<b> ▊</b></div>';
   try{
     const d=await post("/check",{code:myCode,text,image:fileB64,mime:fileMime});
-    myLeft=d.remaining;store.set("fl_left",String(myLeft));
-    $("#qLeft").textContent="剩 "+myLeft+" 次";
+    const rawLeft=d.remaining;
+    if((typeof rawLeft==="number" || (typeof rawLeft==="string" && /^\d+$/.test(rawLeft))) && Number.isSafeInteger(Number(rawLeft)) && Number(rawLeft)>=0){
+      myLeft=Number(rawLeft);store.set("fl_left",String(myLeft));
+      $("#qLeft").textContent="剩 "+myLeft+" 次";
+    }else $("#qLeft").textContent="剩餘次數待確認";
     renderAI(d);
   }catch(err){
-    $("#out").innerHTML='<div class="report"><div class="report-head"><b>化驗未完成</b><span class="mono" style="font-size:12px">ERR</span></div><div class="report-body"><p style="margin:0 0 12px">'+esc(err.message)+'</p><p class="hint" style="margin:0">不確定就是危險訊號。直接撥 165 諮詢，不用不好意思。</p></div></div>';
+    $("#qLeft").textContent="剩餘次數待確認";
+    renderAIFailure();
   }finally{btn.disabled=false;btn.textContent="送出化驗（扣 1 次）"}
 });
+function renderAIFailure(){
+  const title="化驗未完成，尚未判定安全或詐騙";
+  const note="這次未取得可用結果，不表示訊息安全，也不代表一定是詐騙。";
+  const steps=["先停止付款、點連結或提供資料；如果正在接可疑電話，先掛斷。","自行找官方電話或 APP 查證，不用對方提供的聯絡資訊。","仍有疑慮，請撥 165 或使用 165 全民防騙網線上查證。"];
+  $("#out").innerHTML=`
+  <div class="report">
+    <div class="report-head"><b>AI 化驗</b><span class="mono" style="font-size:12px">未完成</span></div>
+    <div class="report-body">
+      <div class="risk-status risk-unknown"><strong class="risk-status-title">${title}</strong><p>${note}</p></div>
+      <div class="sect"><h4>現在可以做的事</h4><ol class="steps">${steps.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>
+      <div class="ai-failure-actions"><a class="btn stamp" href="tel:165" style="text-decoration:none">撥打 165 諮詢</a><a class="btn ghost" href="https://165.npa.gov.tw/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">165 全民防騙網・線上查證</a><button class="btn sm ghost" id="cpFailure">複製查證提醒</button></div>
+    </div>
+  </div>`;
+  $("#cpFailure").addEventListener("click",()=>copy(`【反詐實驗室 AI 化驗】${title}\n${note}\n${steps.join("\n")}\n165 全民防騙網：https://165.npa.gov.tw/`));
+  $("#out").scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderAI(d){
   d=(d&&typeof d==="object")?d:{};
   const status=riskDisplay(d.score);
@@ -664,6 +689,7 @@ function renderAI(d){
       ${acts.length?`<div class="sect"><h4>現在該做的事</h4><ol class="steps">${acts.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`:""}
       <div class="sect"><h4>不確定時先查證</h4><ol class="steps">${GENERIC_ACTIONS.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>
       <div class="row"><button class="btn sm ghost" id="cpBtn">複製結果</button><a class="btn sm stamp" href="tel:165" style="text-decoration:none">撥 165</a></div>
+      ${valid?"":`<div class="row"><a class="btn sm ghost" href="https://165.npa.gov.tw/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">165 全民防騙網・線上查證</a></div>`}
     </div>
   </div>`;
   $("#cpBtn").addEventListener("click",()=>copy(
