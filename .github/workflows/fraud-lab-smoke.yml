@@ -7,6 +7,8 @@ on:
       - "master-v3.css"
       - "master-v3.js"
       - "quickscan-v2.js"
+      - "triage-v1.js"
+      - "triage-v1.css"
       - "sw.js"
       - "fraud-lab-share.svg"
       - ".github/workflows/fraud-lab-smoke.yml"
@@ -24,6 +26,7 @@ jobs:
         run: |
           node --check master-v3.js
           node --check quickscan-v2.js
+          node --check triage-v1.js
           node --check sw.js
       - name: Required anti-fraud hooks
         shell: bash
@@ -36,6 +39,11 @@ jobs:
           grep -q 'master-v3.css?v=20' index.html
           grep -q 'master-v3.js?v=20' index.html
           grep -q 'quickscan-v2.js?v=19' index.html
+          grep -q 'triage-v1.js?v=20270101' index.html
+          grep -q 'triage-v1.css?v=20270101' index.html
+          grep -q 'data-triage-open' triage-v1.js
+          grep -q 'tel:165' triage-v1.js
+          grep -q 'https://165.npa.gov.tw/' triage-v1.js
           grep -q 'getRegistrations' index.html
           ! grep -q 'serviceWorker.register' index.html
           ! grep -q 'controllerchange' index.html
