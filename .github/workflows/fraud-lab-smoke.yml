@@ -10,6 +10,8 @@ on:
       - "triage-v1.js"
       - "clue-lab-v1.js"
       - "recovery-story-v1.js"
+      - "family-coach-v1.js"
+      - "family-coach-v1.css"
       - "recovery-story-v1.css"
       - "clue-lab-v1.css"
       - "triage-v1.css"
@@ -33,6 +35,7 @@ jobs:
           node --check triage-v1.js
           node --check clue-lab-v1.js
           node --check recovery-story-v1.js
+          node --check family-coach-v1.js
           node --check sw.js
       - name: Required anti-fraud hooks
         shell: bash
@@ -58,6 +61,11 @@ jobs:
           grep -q 'recovery-story-v1.css?v=20270102' index.html
           grep -q 'data-triage-state="paid"' recovery-story-v1.js
           grep -q 'tel:165' recovery-story-v1.js
+          grep -q 'family-coach-v1.js?v=20270102' index.html
+          grep -q 'family-coach-v1.css?v=20270102' index.html
+          grep -q 'data-triage-state="paid"' family-coach-v1.js
+          grep -q 'data-triage-state="data"' family-coach-v1.js
+          grep -q 'window.print' family-coach-v1.js
           grep -q 'getRegistrations' index.html
           ! grep -q 'serviceWorker.register' index.html
           ! grep -q 'controllerchange' index.html
