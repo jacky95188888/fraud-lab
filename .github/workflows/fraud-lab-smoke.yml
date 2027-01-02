@@ -9,6 +9,8 @@ on:
       - "quickscan-v2.js"
       - "triage-v1.js"
       - "clue-lab-v1.js"
+      - "recovery-story-v1.js"
+      - "recovery-story-v1.css"
       - "clue-lab-v1.css"
       - "triage-v1.css"
       - "sw.js"
@@ -30,6 +32,7 @@ jobs:
           node --check quickscan-v2.js
           node --check triage-v1.js
           node --check clue-lab-v1.js
+          node --check recovery-story-v1.js
           node --check sw.js
       - name: Required anti-fraud hooks
         shell: bash
@@ -51,6 +54,10 @@ jobs:
           grep -q 'clue-lab-v1.css?v=20270101' index.html
           grep -q 'data-fc-line' clue-lab-v1.js
           grep -q 'tel:165' clue-lab-v1.js
+          grep -q 'recovery-story-v1.js?v=20270102' index.html
+          grep -q 'recovery-story-v1.css?v=20270102' index.html
+          grep -q 'data-triage-state="paid"' recovery-story-v1.js
+          grep -q 'tel:165' recovery-story-v1.js
           grep -q 'getRegistrations' index.html
           ! grep -q 'serviceWorker.register' index.html
           ! grep -q 'controllerchange' index.html
