@@ -64,14 +64,14 @@
   body.ff-printing::before,body.ff-printing::after{display:none!important}
   body.ff-printing>*:not(#family-print){display:none!important}
   body.ff-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}
-  body.ff-printing #family-print{display:block!important;color:#122b35;background:#fff;font:12pt/1.5 system-ui,sans-serif}
+  body.ff-printing #family-print{display:block!important;color:#122b35;background:#fff;font:14pt/1.6 system-ui,sans-serif}
   #family-print .ff-print-page{break-after:page;page-break-after:always;padding:0}
   #family-print .ff-print-page:last-child{break-after:auto;page-break-after:auto}
   #family-print h1{font-size:24pt;line-height:1.2;margin:0 0 10pt;color:#143b46}
-  #family-print h2{font-size:15pt;line-height:1.3;color:#143b46;margin:12pt 0 4pt}
-  #family-print p,#family-print li{font-size:11pt;line-height:1.47;color:#1b3038;margin:4pt 0}
+  #family-print h2{font-size:18pt;line-height:1.35;color:#143b46;margin:18pt 0 7pt}
+  #family-print p,#family-print li{font-size:14pt;line-height:1.55;color:#1b3038;margin:7pt 0}
   #family-print ul,#family-print ol{padding-left:1.4em;margin:5pt 0}
   #family-print .ff-print-band{border:1pt solid #407480;padding:8pt;margin:10pt 0;break-inside:avoid}
-  #family-print .ff-print-source{font-size:9pt;color:#334b54;overflow-wrap:anywhere}
+  #family-print .ff-print-source{font-size:10pt;color:#334b54;overflow-wrap:anywhere}
   #family-print .ff-print-card{break-inside:avoid;page-break-inside:avoid}
 }
