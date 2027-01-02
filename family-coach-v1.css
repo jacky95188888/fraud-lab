@@ -58,6 +58,8 @@
 @media(prefers-reduced-motion:reduce){.mv3-family *{transition:none!important;scroll-behavior:auto!important}}
 #family-print{display:none}
 @media print{
+  html:has(body.ff-printing){background:#fff!important;color-scheme:light!important}
+  body.ff-printing::before,body.ff-printing::after{display:none!important}
   body.ff-printing>*:not(#family-print){display:none!important}
   body.ff-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}
   body.ff-printing #family-print{display:block!important;color:#122b35;background:#fff;font:12pt/1.5 system-ui,sans-serif}
