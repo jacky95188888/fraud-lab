@@ -61,6 +61,7 @@
       if(!a)return;
       event.preventDefault();
       document.body.classList.remove("mv3-tools-open");
+      if(a.dataset.triageState && Object.prototype.hasOwnProperty.call(routes,a.dataset.triageState)){select(a.dataset.triageState);return;}
       triage.querySelector("#ft-title").focus({preventScroll:true});triage.scrollIntoView({behavior:"auto",block:"start"});
     });
     // Link from rendered risk cards, preserving the existing 165 direct action.
