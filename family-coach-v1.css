@@ -40,6 +40,8 @@
 .mv3-family .ff-discussion{list-style:none;padding:0}
 .mv3-family .ff-discussion li{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px;background:#133044;border:1px solid #416b7e;border-radius:9px;padding:11px;color:var(--ff-ink);font-size:16px;line-height:1.5}
 .mv3-family .ff-discussion li b{font:700 14px/1.5 monospace;color:#a6e7e9}
+.mv3-family .ff-stage-help{margin-top:12px;border-top:1px solid #315569;padding-top:8px;color:#c3d6de;font-size:13px;line-height:1.4}
+.mv3-family .ff-stage-help .ff-help-links{gap:0 16px}
 .mv3-family .ff-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}
 .mv3-family .ff-btn{flex:1 1 130px;display:grid;place-items:center;text-align:center;min-height:49px;border:1px solid #6c98a9;border-radius:9px;background:#123446;color:var(--ff-ink);padding:10px 13px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.4}
 .mv3-family .ff-btn-primary{background:#8ee1e6;color:#092a35;border-color:#8ee1e6}
