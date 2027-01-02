@@ -1,0 +1,73 @@
+/* Family practice cards: quiet paper-like layers inside the navy MASTER site. */
+.mv3-family{--ff-bg:#0a1f31;--ff-ink:#eef8ff;--ff-text:#c4dbea;--ff-info:#8ee1e6;--ff-line:#456e81;scroll-margin-top:16px;margin:24px 0;padding:clamp(14px,3vw,30px);border:1px solid var(--ff-line);border-radius:20px;color:var(--ff-ink);background:linear-gradient(145deg,#123247,#091d2d 70%);box-shadow:0 18px 45px #0005}
+.mv3-family *{box-sizing:border-box}
+.mv3-family h2{font-size:clamp(24px,3vw,34px);line-height:1.25;margin:0 0 7px;letter-spacing:0;color:var(--ff-ink);font-weight:800}
+.mv3-family h3{font-size:clamp(21px,2.5vw,26px);line-height:1.4;margin:0 0 8px;color:var(--ff-ink)}
+.mv3-family h4{font-size:17px;margin:0 0 7px;color:var(--ff-ink)}
+.mv3-family p{font-size:16px;line-height:1.6;margin:0;color:var(--ff-text)}
+.mv3-family .ff-kicker{font:700 11px/1.5 monospace;letter-spacing:.14em;color:var(--ff-info);margin:0 0 6px}
+.mv3-family .ff-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:13px;align-items:start;margin-bottom:16px}
+.mv3-family .ff-mark{width:48px;height:48px;border:1px solid #8ad0d4;border-radius:10px;background:#16414b;display:grid;place-items:center;color:var(--ff-info)}
+.mv3-family .ff-mark svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mv3-family .ff-head p:last-child{font-size:14px}
+.mv3-family .ff-help{border:1px solid #5f8796;border-radius:11px;padding:11px 13px;background:#142e40;margin-bottom:16px}
+.mv3-family .ff-help p{font-size:14px;color:var(--ff-ink)}
+.mv3-family .ff-help-links{display:flex;flex-wrap:wrap;gap:0 13px}
+.mv3-family .ff-link,.ff-return-link{display:inline-flex;align-items:center;min-height:44px;color:#b7eef0;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;line-height:1.4;padding:2px 0}
+.ff-return-link{margin:0 3px 10px}
+.mv3-family .ff-roles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 15px}
+.mv3-family .ff-roles>span{font-size:14px;font-weight:700;margin-right:4px}
+.mv3-family .ff-role{min-height:46px;padding:9px 14px;font:inherit;font-weight:700;border:1px solid #7197a7;border-radius:8px;color:var(--ff-ink);background:#133344;cursor:pointer}
+.mv3-family .ff-role[aria-pressed="true"]{border-color:#8ee1e6;box-shadow:inset 0 0 0 1px #8ee1e6;background:#1a4954}
+.mv3-family .ff-role small{display:inline-block;margin-left:4px;font-size:12px;color:#c9eff1}
+.mv3-family .ff-layout{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(0,1.5fr);gap:17px}
+.mv3-family .ff-time{padding:14px;background:#0b2132;border:1px solid #3d6479;border-radius:13px}
+.mv3-family .ff-time>p{font-size:13px}
+.mv3-family .ff-plan{list-style:none;padding:0;margin:12px 0;display:grid;gap:7px}
+.mv3-family .ff-plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;border:1px solid #41677b;border-radius:8px;padding:9px;background:#122e41;color:var(--ff-text)}
+.mv3-family .ff-plan li[aria-current="step"]{border-color:#8ee1e6;box-shadow:inset 0 0 0 1px #8ee1e6;background:#17444f;color:var(--ff-ink)}
+.mv3-family .ff-plan .ff-num{font:700 12px/1 monospace;border:1px solid #6896a7;border-radius:5px;min-height:27px;display:grid;place-items:center}
+.mv3-family .ff-plan b{font-size:14px;line-height:1.3;display:block;overflow-wrap:anywhere}
+.mv3-family .ff-plan small{font-size:11px;line-height:1.3;color:#c2dce9;display:block}
+.mv3-family .ff-panel{min-width:0;border:1px solid #4b7489;border-radius:13px;background:#0a2030;padding:clamp(14px,2.4vw,23px)}
+.mv3-family .ff-role-card{margin:14px 0;background:#17394a;border-left:3px solid #8ee1e6;border-radius:0 9px 9px 0;padding:13px 14px}
+.mv3-family .ff-role-card strong{display:block;color:#d1f2f3;margin-bottom:6px;font-size:16px}
+.mv3-family .ff-role-card p{font-size:15px}
+.mv3-family .ff-choices,.mv3-family .ff-discussion{display:grid;gap:9px;margin:14px 0}
+.mv3-family .ff-option{font:inherit;color:var(--ff-ink);font-weight:700;text-align:left;background:#173344;border:1px solid #668d9d;border-radius:9px;min-height:52px;padding:11px 12px;cursor:pointer;line-height:1.4}
+.mv3-family .ff-option[aria-pressed="true"]{border-color:#9cecef;box-shadow:inset 0 0 0 1px #9cecef;background:#1f4752}
+.mv3-family .ff-option small{display:block;font-size:12px;font-weight:500;color:#bdecee;margin:4px 0 0}
+.mv3-family .ff-discussion{list-style:none;padding:0}
+.mv3-family .ff-discussion li{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px;background:#133044;border:1px solid #416b7e;border-radius:9px;padding:11px;color:var(--ff-ink);font-size:16px;line-height:1.5}
+.mv3-family .ff-discussion li b{font:700 14px/1.5 monospace;color:#a6e7e9}
+.mv3-family .ff-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}
+.mv3-family .ff-btn{flex:1 1 130px;display:grid;place-items:center;text-align:center;min-height:49px;border:1px solid #6c98a9;border-radius:9px;background:#123446;color:var(--ff-ink);padding:10px 13px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.4}
+.mv3-family .ff-btn-primary{background:#8ee1e6;color:#092a35;border-color:#8ee1e6}
+.mv3-family .ff-btn:disabled{background:#293f4c;color:#b9cad1;border-color:#486272;cursor:not-allowed}
+.mv3-family .ff-feedback{background:#193b4a;border:1px solid #6491a2;border-radius:9px;padding:12px;color:#eef8ff}
+.mv3-family .ff-feedback strong{display:block;color:#d0f4f4;margin-bottom:5px}
+.mv3-family .ff-note{font-size:13px;color:var(--ff-text);margin-top:12px}
+.mv3-family .ff-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.mv3-family .ff-sources{font-size:13px;color:var(--ff-text);margin-top:13px}
+.mv3-family .ff-sources summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.mv3-family .ff-sources a{display:block;color:#b7edf2;text-decoration:underline;line-height:1.6;margin:8px 0}
+.mv3-family :focus-visible,.ff-hero-link:focus-visible,.ff-return-link:focus-visible{outline:3px solid #ffdb8c;outline-offset:3px}
+.ff-hero-link{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;font-weight:700;font-size:14px;color:#c9f4f0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px){.mv3-family .ff-layout{grid-template-columns:1fr;gap:10px}.mv3-family .ff-time{padding:0;border:0;background:transparent}.mv3-family .ff-time>p,.mv3-family .ff-time>.ff-kicker{display:none}.mv3-family .ff-plan{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}.mv3-family .ff-plan li{grid-template-columns:1fr;text-align:center;justify-items:center;gap:4px;padding:6px 3px}.mv3-family .ff-plan .ff-num{min-height:23px;width:23px}.mv3-family .ff-plan b{font-size:11px}.mv3-family .ff-plan small{font-size:10px}}
+@media(max-width:730px){.mv3-family{padding:14px 12px;border-radius:16px;margin:18px 0}.mv3-family .ff-head{grid-template-columns:38px minmax(0,1fr);gap:10px}.mv3-family .ff-mark{width:38px;height:38px}.mv3-family .ff-mark svg{width:25px;height:25px}.mv3-family .ff-panel{padding:13px}.mv3-family .ff-help{padding:9px 10px}.mv3-family .ff-help-links{gap:0 11px}.mv3-family .ff-link,.ff-hero-link,.ff-return-link{font-size:13px}.mv3-family .ff-role{font-size:14px}.mv3-family .ff-btn{flex:1 1 110px}.mv3-family .ff-plan b{font-size:11px}.mv3-family .ff-plan small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.mv3-family *{transition:none!important;scroll-behavior:auto!important}}
+#family-print{display:none}
+@media print{
+  body.ff-printing>*:not(#family-print){display:none!important}
+  body.ff-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}
+  body.ff-printing #family-print{display:block!important;color:#122b35;background:#fff;font:12pt/1.5 system-ui,sans-serif}
+  #family-print .ff-print-page{break-after:page;page-break-after:always;padding:0}
+  #family-print .ff-print-page:last-child{break-after:auto;page-break-after:auto}
+  #family-print h1{font-size:24pt;line-height:1.2;margin:0 0 10pt;color:#143b46}
+  #family-print h2{font-size:15pt;line-height:1.3;color:#143b46;margin:12pt 0 4pt}
+  #family-print p,#family-print li{font-size:11pt;line-height:1.47;color:#1b3038;margin:4pt 0}
+  #family-print ul,#family-print ol{padding-left:1.4em;margin:5pt 0}
+  #family-print .ff-print-band{border:1pt solid #407480;padding:8pt;margin:10pt 0;break-inside:avoid}
+  #family-print .ff-print-source{font-size:9pt;color:#334b54;overflow-wrap:anywhere}
+  #family-print .ff-print-card{break-inside:avoid;page-break-inside:avoid}
+}
